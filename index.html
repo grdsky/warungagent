@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarungAgent — AI operations agent for micro-retail</title>
+<style>body{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}main{max-width:980px;margin:auto;padding:28px}h1{font-size:42px;margin:0}.tag{color:#5eead4}section{background:#1e293b;border-radius:16px;padding:20px;margin:18px 0}button{background:#14b8a6;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}input{width:110px;padding:6px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #334155}pre{white-space:pre-wrap;background:#020617;padding:14px;border-radius:10px}.step b{color:#5eead4}.warn{color:#fbbf24}</style></head>
+<body><main><h1>Warung<span class="tag">Agent</span></h1>
+<p>An AI operations agent for Indonesia's micro-retail shops (warung): it reads stock and cash, plans reorders before shelves empty, drafts the supplier order, and <b>waits for the owner's approval</b> before anything is sent.</p>
+<p class="warn">Demo data below is simulated and clearly labelled, per championship rules. The workflow logic is real and runs entirely in your browser — no data leaves this page.</p>
+<section><h2>1 · Shop data (simulated)</h2><div id="tbl"></div>
+<p>Cash available today (Rp): <input id="cash" type="number" value="2500000"></p>
+<button onclick="run()">Run agent</button></section>
+<section><h2>2 · Agent trace — Understand → Plan → Act → Adapt</h2><div id="trace">Press “Run agent”.</div></section>
+<section><h2>3 · Draft supplier order (human gate)</h2><pre id="msg">—</pre>
+<button onclick="decide('APPROVED')">Approve</button> <button onclick="decide('REJECTED')" style="background:#f87171">Reject</button>
+<pre id="log">Audit log: empty.</pre></section>
+<section><h2>Why it matters</h2><p>Millions of family shops run on memory and notebooks. Stock-outs lose sales; over-ordering traps cash. WarungAgent turns a 30-second stock check into a budgeted, owner-approved order — in Bahasa Indonesia, on the phone the owner already has.</p>
+<p>Built by AJI KHOLILU ROHMAN (grdsky), Indonesia · Best Business AI Agent · Create AI Agents Championship</p></section>
+</main><script src="agent.js"></script><script>
+let items=[{name:'Beras 5kg',stock:6,dailySales:4,cost:62000,price:68000},{name:'Minyak goreng 1L',stock:18,dailySales:6,cost:17000,price:20000},{name:'Gula 1kg',stock:25,dailySales:5,cost:15000,price:17500},{name:'Kopi sachet (renteng)',stock:40,dailySales:8,cost:11000,price:13000},{name:'Mie instan (karton)',stock:3,dailySales:2,cost:102000,price:115000},{name:'Telur 1kg',stock:9,dailySales:5,cost:26000,price:30000}];
+document.getElementById('tbl').innerHTML='<table><tr><th>Item</th><th>Stock</th><th>Sold/day</th><th>Cost</th><th>Price</th></tr>'+items.map(i=>`<tr><td>${i.name}</td><td>${i.stock}</td><td>${i.dailySales}</td><td>${i.cost.toLocaleString('id-ID')}</td><td>${i.price.toLocaleString('id-ID')}</td></tr>`).join('')+'</table>';
+let last=null,log=[];
+function run(){last=planDay(items,+document.getElementById('cash').value);
+document.getElementById('trace').innerHTML=last.steps.map(s=>`<p class="step"><b>${s.step}:</b> ${s.detail}</p>`).join('')+
+`<p>Reorder now: ${last.reorder.map(r=>`${r.name} x${r.qty} (${r.daysLeft} days left)`).join('; ')||'none'}</p><p>Stock value Rp${last.stockValue.toLocaleString('id-ID')} · potential margin Rp${last.potentialMargin.toLocaleString('id-ID')} · reorder spend Rp${last.spend.toLocaleString('id-ID')} · affordable: ${last.affordable?'yes':'NO — trim first'}</p>`;
+document.getElementById('msg').textContent=last.msg;}
+function decide(d){if(!last){alert('Run the agent first');return}log.push(new Date().toISOString()+' owner '+d+' reorder Rp'+last.spend.toLocaleString('id-ID'));document.getElementById('log').textContent='Audit log:\n'+log.join('\n')+(d==='APPROVED'?'\nNext: owner sends the approved message to the supplier (agent never sends alone).':'\nAgent will re-plan tomorrow with fresh stock.');}
+</script></body></html>
